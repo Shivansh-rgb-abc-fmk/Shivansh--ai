@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shivansh AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#07090f;--surface:#0f1320;--surface2:#161c2e;--border:#1f2a45;
+      --accent:#3b82f6;--accent2:#06b6d4;--text:#e2e8f8;--muted:#64748b;
+      --user-bg:#1e3a5f;--ai-bg:#0f1320;--user-text:#bfdbfe;
+      --font:'Outfit',sans-serif;--mono:'JetBrains Mono',monospace;
+      --green:#10b981;--purple:#8b5cf6;--pink:#ec4899;
+    }
+    [data-theme="light"]{
+      --bg:#f0f4ff;--surface:#fff;--surface2:#e8eef8;--border:#cbd5e1;
+      --text:#0f172a;--muted:#94a3b8;--user-bg:#dbeafe;--ai-bg:#fff;--user-text:#1e3a5f;
+    }
+    body{font-family:var(--font);background:var(--bg);color:var(--text);
+      height:100vh;display:flex;flex-direction:column;overflow:hidden;transition:background .3s,color .3s}
+    body::before{content:'';position:fixed;inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zm0 0v34M0 50l28 16 28-16M0 16l28 16 28-16' fill='none' stroke='%231a2744' stroke-width='1'/%3E%3C/svg%3E");
+      background-size:56px 100px;pointer-events:none;z-index:0}
+    body::after{content:'';position:fixed;inset:0;
+      background:radial-gradient(ellipse 70% 50% at 15% 10%,rgba(59,130,246,.10) 0%,transparent 60%),
+        radial-gradient(ellipse 50% 40% at 85% 85%,rgba(6,182,212,.08) 0%,transparent 60%);
+      pointer-events:none;z-index:0}
+
+    /* HEADER */
+    header{position:relative;z-index:10;display:flex;align-items:center;
+      justify-content:space-between;padding:0 18px;height:60px;
+      background:rgba(7,9,15,.88);backdrop-filter:blur(20px);
+      border-bottom:1px solid var(--border);transition:background .3s}
+    [data-theme="light"] header{background:rgba(255,255,255,.9)}
+    .logo{display:flex;align-items:center;gap:10px}
+    .logo-mark{width:34px;height:34px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      display:flex;align-items:center;justify-content:center;
+      font-size:16px;font-weight:700;color:#fff;box-shadow:0 0 18px rgba(59,130,246,.35);flex-shrink:0}
+    .logo-name{font-size:17px;font-weight:600;white-space:nowrap;
+      background:linear-gradient(90deg,#93c5fd,var(--accent2));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .hdr-r{display:flex;align-items:center;gap:6px}
+
+    /* PILLS */
+    .pill{display:flex;align-items:center;gap:6px;background:var(--surface);
+      border:1px solid var(--border);border-radius:20px;padding:4px 10px 4px 6px;
+      cursor:pointer;transition:all .22s;user-select:none;flex-shrink:0}
+    .pill .sw{position:relative;width:26px;height:15px;background:var(--border);
+      border-radius:8px;transition:background .22s;flex-shrink:0}
+    .pill .knob{position:absolute;top:2px;left:2px;width:11px;height:11px;
+      border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);
+      transition:transform .22s cubic-bezier(.34,1.56,.64,1)}
+    .pill .lbl{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+    .pill .bdg{font-size:8px;font-weight:700;padding:1px 5px;border-radius:5px;
+      font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;
+      opacity:0;transform:scale(.8);transition:all .2s}
+
+    .gp:hover{border-color:rgba(16,185,129,.4)}
+    .gp.on{border-color:rgba(16,185,129,.5);background:rgba(16,185,129,.08)}
+    .gp.on .sw{background:var(--green)}.gp.on .knob{transform:translateX(11px)}
+    .gp.on .lbl{color:#34d399}
+    .gp.on .bdg{opacity:1;transform:scale(1);background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.3)}
+
+    .pp:hover{border-color:rgba(236,72,153,.4)}
+    .pp.on{border-color:rgba(236,72,153,.5);background:rgba(236,72,153,.08)}
+    .pp.on .sw{background:var(--pink)}.pp.on .knob{transform:translateX(11px)}
+    .pp.on .lbl{color:#f9a8d4}
+    .pp.on .bdg{opacity:1;transform:scale(1);background:rgba(236,72,153,.15);color:#f9a8d4;border:1px solid rgba(236,72,153,.3)}
+
+    .up:hover{border-color:rgba(139,92,246,.4)}
+    .up.on{border-color:rgba(139,92,246,.5);background:rgba(139,92,246,.08)}
+    .up.on .sw{background:var(--purple)}.up.on .knob{transform:translateX(11px)}
+    .up.on .lbl{color:#c4b5fd}
+    .up.on .bdg{opacity:1;transform:scale(1);background:rgba(139,92,246,.15);color:#c4b5fd;border:1px solid rgba(139,92,246,.3)}
+
+    .icon-btn{width:32px;height:32px;border-radius:8px;background:transparent;
+      border:1px solid var(--border);color:var(--muted);cursor:pointer;
+      display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:15px;flex-shrink:0}
+    .icon-btn:hover{background:var(--surface2);color:var(--text)}
+    .clear-btn{background:transparent;border:1px solid var(--border);color:var(--muted);
+      padding:5px 11px;border-radius:8px;cursor:pointer;font-size:12px;
+      font-family:var(--font);transition:all .2s;flex-shrink:0}
+    .clear-btn:hover{background:var(--surface2);color:var(--text)}
+
+    /* SIDEBAR */
+    #sidebar{position:fixed;left:0;top:60px;bottom:0;width:255px;
+      background:var(--surface);border-right:1px solid var(--border);
+      z-index:20;transform:translateX(-100%);transition:transform .3s ease;
+      display:flex;flex-direction:column;overflow:hidden}
+    #sidebar.open{transform:translateX(0)}
+    .sb-hdr{padding:14px;border-bottom:1px solid var(--border);font-size:12px;
+      font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;
+      display:flex;align-items:center;justify-content:space-between}
+    .new-chat-btn{width:100%;padding:9px 14px;margin:10px 0 4px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      border:none;border-radius:10px;color:#fff;font-family:var(--font);
+      font-size:13px;font-weight:600;cursor:pointer;transition:opacity .2s}
+    .new-chat-btn:hover{opacity:.85}
+    #hist-list{flex:1;overflow-y:auto;padding:8px}
+    #hist-list::-webkit-scrollbar{width:3px}
+    #hist-list::-webkit-scrollbar-thumb{background:var(--border)}
+    .hi{padding:9px 11px;border-radius:8px;cursor:pointer;font-size:13px;
+      color:var(--muted);transition:all .15s;display:flex;align-items:center;
+      justify-content:space-between;gap:8px;margin-bottom:2px}
+    .hi:hover,.hi.active{background:var(--surface2);color:var(--text)}
+    .hi-t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .del-btn{background:none;border:none;color:var(--muted);cursor:pointer;
+      font-size:13px;padding:2px 4px;border-radius:4px;opacity:0;transition:opacity .2s;flex-shrink:0}
+    .hi:hover .del-btn{opacity:1}.del-btn:hover{color:#f87171}
+    .no-hi{text-align:center;color:var(--muted);font-size:13px;padding:28px 14px}
+
+    #overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:15;display:none}
+    #overlay.show{display:block}
+
+    /* MAIN */
+    #main{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative;z-index:1}
+    #chat{flex:1;overflow-y:auto;padding:26px 18px;display:flex;flex-direction:column;
+      gap:20px;scroll-behavior:smooth}
+    #chat::-webkit-scrollbar{width:4px}
+    #chat::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+    /* WELCOME */
+    .welcome{display:flex;flex-direction:column;align-items:center;text-align:center;
+      padding:30px 18px 14px;animation:fadeUp .6s ease}
+    .wi{width:72px;height:72px;border-radius:20px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      display:flex;align-items:center;justify-content:center;
+      font-size:32px;font-weight:700;color:#fff;margin-bottom:16px;
+      box-shadow:0 0 40px rgba(59,130,246,.25)}
+    .welcome h1{font-size:30px;font-weight:700;line-height:1.2;margin-bottom:10px}
+    .welcome h1 span{background:linear-gradient(90deg,#93c5fd,var(--accent2));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .welcome p{color:var(--muted);font-size:14px;max-width:480px;line-height:1.7;margin-bottom:24px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:660px}
+    .chip{background:var(--surface);border:1px solid var(--border);border-radius:20px;
+      padding:8px 16px;font-size:12.5px;cursor:pointer;color:var(--muted);
+      transition:all .2s;font-family:var(--font)}
+    .chip:hover{background:var(--surface2);border-color:rgba(59,130,246,.4);color:var(--text);transform:translateY(-1px)}
+    .chip.pc:hover{border-color:rgba(236,72,153,.4)}
+
+    /* MESSAGES */
+    .msg{display:flex;gap:11px;max-width:820px;width:100%;margin:0 auto;animation:fadeUp .25s ease}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    .msg.user{flex-direction:row-reverse}
+    .av{width:31px;height:31px;border-radius:9px;display:flex;align-items:center;
+      justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;margin-top:2px}
+    .av.ai{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+      box-shadow:0 0 12px rgba(59,130,246,.3)}
+    .av.user{background:var(--surface2);border:1px solid var(--border);color:var(--muted)}
+    .bubble{max-width:calc(100% - 44px);padding:11px 15px;font-size:14.5px;
+      line-height:1.75;word-break:break-word;border-radius:14px}
+    .msg.ai .bubble{background:var(--ai-bg);border:1px solid var(--border);
+      border-top-left-radius:4px;color:var(--text)}
+    .msg.user .bubble{background:var(--user-bg);border:1px solid rgba(59,130,246,.25);
+      border-top-right-radius:4px;color:var(--user-text)}
+    .bubble pre{background:#060810;border:1px solid var(--border);border-radius:10px;
+      padding:12px 14px;overflow-x:auto;margin:10px 0;font-family:var(--mono);
+      font-size:13px;line-height:1.6;color:#a5f3fc}
+    .bubble code:not(pre code){background:rgba(59,130,246,.12);border-radius:4px;
+      padding:1px 6px;font-family:var(--mono);font-size:13px;color:#7dd3fc}
+    .bubble img{max-width:100%;max-height:320px;border-radius:10px;margin:6px 0;
+      display:block;object-fit:contain}
+    .bmeta{display:flex;align-items:center;justify-content:space-between;
+      margin-bottom:7px;gap:8px;flex-wrap:wrap}
+    .mtag{display:inline-flex;align-items:center;gap:4px;font-size:10px;
+      font-family:var(--mono);font-weight:600;padding:2px 8px;border-radius:6px;
+      border:1px solid;letter-spacing:.03em}
+    .mtag.analyse{background:rgba(16,185,129,.1);color:#34d399;border-color:rgba(16,185,129,.25)}
+    .mtag.text{background:rgba(59,130,246,.1);color:#93c5fd;border-color:rgba(59,130,246,.2)}
+    .mtag.imggen{background:rgba(236,72,153,.1);color:#f9a8d4;border-color:rgba(236,72,153,.25)}
+    .speak-btn{background:none;border:1px solid transparent;cursor:pointer;
+      font-size:11px;font-family:var(--font);color:var(--muted);padding:2px 8px;
+      border-radius:6px;transition:all .2s;flex-shrink:0;white-space:nowrap}
+    .speak-btn:hover{background:rgba(139,92,246,.1);color:#c4b5fd;border-color:rgba(139,92,246,.25)}
+    .speak-btn.speaking{background:rgba(139,92,246,.15);color:#a78bfa;
+      border-color:rgba(139,92,246,.35);animation:spk 1.4s infinite}
+    @keyframes spk{0%,100%{opacity:1}50%{opacity:.55}}
+
+    /* IMAGE GEN CARD */
+    .gen-prompt-lbl{font-size:12px;color:var(--muted);margin-bottom:8px;font-style:italic}
+    .gen-img-wrap{border-radius:14px;overflow:hidden;border:1px solid var(--border);
+      display:inline-block;max-width:100%}
+    .gen-img{display:block;max-width:420px;width:100%;border-radius:14px}
+    .gen-acts{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap;align-items:center}
+    .gen-btn{font-size:12px;padding:5px 13px;border-radius:8px;border:1px solid;
+      cursor:pointer;font-family:var(--font);transition:all .18s;
+      background:transparent;white-space:nowrap;text-decoration:none;display:inline-block}
+    .gen-btn.dl{border-color:rgba(16,185,129,.35);color:#34d399}
+    .gen-btn.dl:hover{background:rgba(16,185,129,.1)}
+    .gen-btn.rg{border-color:rgba(236,72,153,.35);color:#f9a8d4}
+    .gen-btn.rg:hover{background:rgba(236,72,153,.1)}
+    .gen-btn:disabled{opacity:.4;cursor:not-allowed}
+    .api-badge{font-size:9.5px;font-family:var(--mono);color:var(--muted);
+      padding:2px 7px;border-radius:5px;border:1px solid var(--border);background:var(--surface2)}
+
+    /* SHIMMER */
+    .shimmer{width:420px;max-width:100%;height:300px;border-radius:14px;
+      background:linear-gradient(90deg,var(--surface) 25%,var(--surface2) 50%,var(--surface) 75%);
+      background-size:200% 100%;animation:shim 1.4s infinite;
+      display:flex;align-items:center;justify-content:center;
+      flex-direction:column;gap:10px;border:1px solid var(--border)}
+    @keyframes shim{0%{background-position:200% 0}100%{background-position:-200% 0}}
+    .shim-icon{font-size:30px;animation:bob 2s ease-in-out infinite}
+    @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+    .shim-txt{font-size:13px;color:var(--muted);text-align:center;padding:0 20px;line-height:1.5}
+    .shim-sub{font-size:10px;font-family:var(--mono);color:var(--border);margin-top:4px}
+
+    /* Progress bar in shimmer */
+    .shim-progress{width:160px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:6px}
+    .shim-bar{height:100%;background:linear-gradient(90deg,var(--pink),var(--accent));
+      border-radius:2px;animation:prog 2.5s ease-in-out infinite}
+    @keyframes prog{0%{width:0%}60%{width:85%}100%{width:95%}}
+
+    /* MODEL SELECTOR BAR */
+    .model-bar{max-width:820px;margin:0 auto 8px;padding:0 2px;display:none;
+      align-items:center;gap:8px;flex-wrap:wrap}
+    .model-bar.show{display:flex}
+    .model-bar-lbl{font-size:11px;color:var(--muted);font-weight:500;white-space:nowrap}
+    .mbtns{display:flex;gap:5px;flex-wrap:wrap}
+    .mbtn{font-size:11px;padding:4px 11px;border-radius:8px;
+      border:1px solid var(--border);background:var(--surface);color:var(--muted);
+      cursor:pointer;font-family:var(--font);transition:all .18s;white-space:nowrap}
+    .mbtn:hover{border-color:rgba(236,72,153,.4);color:var(--text)}
+    .mbtn.active{background:rgba(236,72,153,.12);border-color:rgba(236,72,153,.5);
+      color:#f9a8d4;font-weight:600}
+
+    /* INFO BARS */
+    .ibar{max-width:820px;margin:0 auto 7px;padding:0 2px;display:none}
+    .ibar.show{display:block}
+    .ibar-in{display:flex;align-items:center;gap:10px;border-radius:10px;padding:7px 13px}
+    .ibar-in.green{background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.2)}
+    .ibar-in.pink{background:rgba(236,72,153,.07);border:1px solid rgba(236,72,153,.2)}
+    .ibar-in.purple{background:rgba(139,92,246,.07);border:1px solid rgba(139,92,246,.2)}
+    .idot{width:7px;height:7px;border-radius:50%;flex-shrink:0;animation:pd 2s infinite}
+    .idot.green{background:#10b981}.idot.pink{background:#ec4899}.idot.purple{background:#8b5cf6}
+    @keyframes pd{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+    .itxt{font-size:11.5px;line-height:1.5}
+    .itxt.green{color:#6ee7b7}.itxt.pink{color:#fbcfe8}.itxt.purple{color:#c4b5fd}
+
+    /* UPLOAD PREVIEW */
+    #upw{max-width:820px;margin:0 auto 7px;padding:0 2px;display:none;align-items:center;gap:10px}
+    #upw.show{display:flex}
+    #upv{width:50px;height:50px;object-fit:cover;border-radius:9px;border:1px solid var(--border)}
+    #upn{font-size:12px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #upl{font-size:10.5px;font-family:var(--mono);padding:2px 8px;border-radius:7px;
+      border:1px solid;flex-shrink:0;white-space:nowrap;transition:all .2s}
+    #upl.on{background:rgba(16,185,129,.12);color:#34d399;border-color:rgba(16,185,129,.3)}
+    #upl.off{background:rgba(239,68,68,.1);color:#fca5a5;border-color:rgba(239,68,68,.25)}
+    #uprm{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#fca5a5;
+      border-radius:8px;padding:4px 11px;font-size:12px;cursor:pointer;font-family:var(--font);white-space:nowrap}
+    #uprm:hover{background:rgba(239,68,68,.2)}
+
+    /* INPUT */
+    #input-wrap{position:relative;z-index:10;background:rgba(7,9,15,.92);
+      backdrop-filter:blur(20px);border-top:1px solid var(--border);
+      padding:10px 18px 14px;transition:background .3s}
+    [data-theme="light"] #input-wrap{background:rgba(240,244,255,.95)}
+    .input-inner{max-width:820px;margin:0 auto;display:flex;gap:8px;align-items:flex-end;
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:14px;padding:7px 9px;transition:border-color .2s,box-shadow .2s}
+    .input-inner:focus-within{border-color:rgba(59,130,246,.5);box-shadow:0 0 0 3px rgba(59,130,246,.06)}
+    .input-inner.pm{border-color:rgba(236,72,153,.45);box-shadow:0 0 0 3px rgba(236,72,153,.06)}
+    #ta{flex:1;background:transparent;border:none;outline:none;color:var(--text);
+      font-family:var(--font);font-size:14.5px;line-height:1.5;
+      resize:none;min-height:26px;max-height:150px}
+    #ta::placeholder{color:var(--muted)}
+    #imgbtn{width:33px;height:33px;border-radius:9px;background:transparent;
+      border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;
+      justify-content:center;flex-shrink:0;transition:all .2s;color:var(--muted)}
+    #imgbtn:hover{background:var(--surface2);color:var(--accent);border-color:rgba(59,130,246,.4)}
+    #imgbtn.active{background:rgba(59,130,246,.12);border-color:var(--accent);color:var(--accent)}
+    #sendbtn{width:33px;height:33px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+      border:none;border-radius:9px;cursor:pointer;display:flex;align-items:center;
+      justify-content:center;flex-shrink:0;
+      transition:opacity .2s,transform .1s,background .25s;
+      box-shadow:0 0 14px rgba(59,130,246,.3)}
+    #sendbtn.pm{background:linear-gradient(135deg,#ec4899,#f43f5e);
+      box-shadow:0 0 14px rgba(236,72,153,.3)}
+    #sendbtn:hover{opacity:.85;transform:scale(1.05)}
+    #sendbtn:disabled{opacity:.3;cursor:not-allowed;transform:none;box-shadow:none}
+    .hint{text-align:center;font-size:10.5px;color:var(--muted);margin-top:6px}
+
+    /* DOTS */
+    .dots{display:flex;gap:5px;align-items:center;padding:6px 0}
+    .dots span{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:dot 1.2s infinite}
+    .dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+    @keyframes dot{0%,80%,100%{transform:translateY(0);opacity:.3}40%{transform:translateY(-6px);opacity:1}}
+
+    /* TOAST */
+    #toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(10px);
+      background:#1e0a0a;border:1px solid #7f1d1d;color:#fca5a5;padding:9px 18px;
+      border-radius:10px;font-size:13px;z-index:999;opacity:0;
+      transition:all .3s;pointer-events:none;max-width:90vw;text-align:center}
+    #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    #file-input{display:none}
+
+    @media(max-width:640px){
+      header{padding:0 10px}
+      .welcome h1{font-size:23px}
+      #chat{padding:14px 10px}
+      #input-wrap{padding:8px 10px 12px}
+      .pill .lbl{display:none}.pill .bdg{display:none}
+      .clear-btn{display:none}
+    }
+  </style>
+</head>
+<body>
+<input type="file" id="file-input" accept="image/*" onchange="handleImage(event)"/>
+<div id="overlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div style="padding:10px">
+    <button class="new-chat-btn" onclick="newChat()">+ New Chat</button>
+  </div>
+  <div class="sb-hdr">
+    <span>Chat History</span>
+    <button onclick="clearAllHistory()" style="background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;font-family:var(--font)">Clear all</button>
+  </div>
+  <div id="hist-list"></div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div style="display:flex;align-items:center;gap:9px">
+    <button class="icon-btn" onclick="toggleSidebar()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <div class="logo">
+      <div class="logo-mark">S</div>
+      <span class="logo-name">Shivansh AI</span>
+    </div>
+  </div>
+  <div class="hdr-r">
+    <div class="pill gp" id="analyseT" onclick="toggleAnalyse()" title="Analyse images with AI">
+      <div class="sw"><div class="knob"></div></div>
+      <span class="lbl">Image Analyse</span><span class="bdg">AI</span>
+    </div>
+    <div class="pill pp" id="imgenT" onclick="toggleImgen()" title="Generate images — free, Flux API">
+      <div class="sw"><div class="knob"></div></div>
+      <span class="lbl">Image Gen</span><span class="bdg">FREE</span>
+    </div>
+    <div class="pill up" id="speakT" onclick="toggleSpeak()" title="Read AI replies aloud">
+      <div class="sw"><div class="knob"></div></div>
+      <span class="lbl">Read Aloud</span><span class="bdg">TTS</span>
+    </div>
+    <button class="icon-btn" onclick="toggleTheme()" id="theme-btn">🌙</button>
+    <button class="clear-btn" onclick="clearChat()">Clear</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="chat">
+    <div class="welcome" id="welcome">
+      <div class="wi">S</div>
+      <h1>Hi, I'm <span>Shivansh AI</span></h1>
+      <p>Chat · <strong>Analyse</strong> any image · <strong>Generate</strong> stunning art via Flux API (Ghibli, realistic, anime…) · <strong>Read Aloud</strong> replies</p>
+      <div class="chips">
+        <div class="chip" onclick="quick(this)">Explain machine learning</div>
+        <div class="chip" onclick="quick(this)">Write a Python web scraper</div>
+        <div class="chip" onclick="quick(this)">Give me 5 business ideas</div>
+        <div class="chip pc" onclick="quickImg('a breathtaking Studio Ghibli forest, soft golden sunlight through trees, anime style, ultra detailed')">🎨 Ghibli forest</div>
+        <div class="chip pc" onclick="quickImg('ultra realistic futuristic samurai warrior, cinematic lighting, 8k, photorealistic')">🎨 Futuristic samurai</div>
+        <div class="chip pc" onclick="quickImg('cozy rainy cafe at night, warm amber lights, steam rising from coffee, impressionist oil painting')">🎨 Rainy café</div>
+        <div class="chip pc" onclick="quickImg('milky way galaxy reflection in a perfectly still mountain lake, long exposure, 8k photorealistic')">🎨 Galaxy reflection</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="input-wrap">
+    <div class="ibar" id="analyseInfo">
+      <div class="ibar-in green">
+        <div class="idot green"></div>
+        <div class="itxt green"><strong>🔍 Image Analyse ON</strong> — Upload any image and ask anything about it.</div>
+      </div>
+    </div>
+    <div class="ibar" id="imgenInfo">
+      <div class="ibar-in pink">
+        <div class="idot pink"></div>
+        <div class="itxt pink"><strong>🎨 Image Gen ON</strong> — Using Pollinations <strong>Flux API</strong> (fetch → blob → base64). Free, no key, high quality. Supports Ghibli, anime, realistic, abstract styles.</div>
+      </div>
+    </div>
+    <div class="ibar" id="speakInfo">
+      <div class="ibar-in purple">
+        <div class="idot purple"></div>
+        <div class="itxt purple"><strong>🔊 Read Aloud ON</strong> — Replies spoken automatically. Click 🔊 on any bubble to replay.</div>
+      </div>
+    </div>
+
+    <!-- Model picker -->
+    <div class="model-bar" id="modelBar">
+      <span class="model-bar-lbl">Model:</span>
+      <div class="mbtns">
+        <button class="mbtn active" data-m="flux" onclick="setModel(this)">⚡ Flux (Best)</button>
+        <button class="mbtn" data-m="turbo" onclick="setModel(this)">🚀 Turbo (Fast)</button>
+        <button class="mbtn" data-m="flux-anime" onclick="setModel(this)">🌸 Flux Anime</button>
+        <button class="mbtn" data-m="flux-realism" onclick="setModel(this)">📷 Flux Realism</button>
+        <button class="mbtn" data-m="flux-3d" onclick="setModel(this)">🎭 Flux 3D</button>
+      </div>
+    </div>
+
+    <!-- Upload preview -->
+    <div id="upw">
+      <img id="upv" src="" alt=""/>
+      <span id="upn"></span>
+      <span id="upl" class="off">Analyse OFF</span>
+      <button id="uprm" onclick="removeImage()">✕ Remove</button>
+    </div>
+
+    <div class="input-inner" id="ii">
+      <textarea id="ta" rows="1" placeholder="Message Shivansh AI..."></textarea>
+      <button id="imgbtn" onclick="document.getElementById('file-input').click()" title="Upload image">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <polyline points="21 15 16 10 5 21"/>
+        </svg>
+      </button>
+      <button id="sendbtn" onclick="sendMsg()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>
+    <div class="hint" id="ht">Enter to send · Shift+Enter new line · Toggle <strong>Image Analyse</strong> · <strong>Image Gen</strong> · <strong>Read Aloud</strong></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────
+const GROQ_KEY   = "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";
+const TEXT_MODEL = "llama-3.3-70b-versatile";
+const SYSTEM     = "You are Shivansh AI, a helpful and friendly AI assistant created by the great coder Shivansh Dubey. If asked who made you, say 'I was created by the great coder Shivansh Dubey.' Be clear, concise, helpful.";
+
+// Vision models — tried in order, next used if previous fails
+const VISION_MODELS = [
+  { id:"meta-llama/llama-4-maverick-17b-128e-instruct", label:"Llama 4 Maverick" },
+  { id:"meta-llama/llama-4-scout-17b-16e-instruct",     label:"Llama 4 Scout"    },
+  { id:"llama-3.2-90b-vision-preview",                  label:"Llama 3.2 90B"    },
+  { id:"llama-3.2-11b-vision-preview",                  label:"Llama 3.2 11B"    },
+];
+
+// Pollinations image models — tried in order on failure
+const IMG_API           = "https://image.pollinations.ai/prompt/";
+const IMG_MODEL_CHAIN   = ["flux","turbo","flux-realism","flux-anime","flux-3d"];
+// ────────────────────────────────────────────────────────────
+
+let history=[], busy=false, chatId=null;
+let pendingB64=null, pendingMime=null;
+let analyseOn=false, imgenOn=false, speakOn=false;
+let activeSpeakBtn=null, selModel="flux";
+
+// ── THEME
+function toggleTheme(){
+  const h=document.documentElement, d=h.getAttribute('data-theme')==='dark';
+  h.setAttribute('data-theme',d?'light':'dark');
+  document.getElementById('theme-btn').textContent=d?'☀️':'🌙';
+  localStorage.setItem('sai-theme',d?'light':'dark');
+}
+
+// ── IMAGE ANALYSE
+function toggleAnalyse(){
+  analyseOn=!analyseOn;
+  document.getElementById('analyseT').classList.toggle('on',analyseOn);
+  document.getElementById('analyseInfo').classList.toggle('show',analyseOn);
+  updateUpl();
+  if(analyseOn) toastC('🔍 Image Analyse enabled — upload a photo!','green');
+}
+function updateUpl(){
+  if(!pendingB64) return;
+  const l=document.getElementById('upl');
+  l.textContent=analyseOn?'🔍 Analyse ON':'⚠️ Analyse OFF';
+  l.className=analyseOn?'on':'off';
+}
+
+// ── IMAGE GEN
+function toggleImgen(){
+  imgenOn=!imgenOn;
+  document.getElementById('imgenT').classList.toggle('on',imgenOn);
+  document.getElementById('imgenInfo').classList.toggle('show',imgenOn);
+  document.getElementById('modelBar').classList.toggle('show',imgenOn);
+  const ta=document.getElementById('ta'), ii=document.getElementById('ii'),
+        sb=document.getElementById('sendbtn'), ht=document.getElementById('ht');
+  if(imgenOn){
+    ta.placeholder='🎨 Describe the image you want to generate… (Ghibli, anime, realistic…)';
+    ii.classList.add('pm'); sb.classList.add('pm');
+    ht.innerHTML='🎨 <strong>Image Gen mode</strong> — Pollinations Flux API · fetch() → blob → base64 · free & high quality';
+    toastC('🎨 Image Gen ON — try "a Ghibli village at sunset"!','pink');
+  } else {
+    ta.placeholder='Message Shivansh AI...';
+    ii.classList.remove('pm'); sb.classList.remove('pm');
+    ht.innerHTML='Enter to send · Shift+Enter new line · Toggle <strong>Image Analyse</strong> · <strong>Image Gen</strong> · <strong>Read Aloud</strong>';
+  }
+}
+function setModel(btn){
+  document.querySelectorAll('.mbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); selModel=btn.dataset.m;
+}
+
+// ── READ ALOUD
+function toggleSpeak(){
+  speakOn=!speakOn;
+  document.getElementById('speakT').classList.toggle('on',speakOn);
+  document.getElementById('speakInfo').classList.toggle('show',speakOn);
+  if(!speakOn) stopSpeak(); else toastC('🔊 Read Aloud enabled!','purple');
+}
+function speakText(raw,btn){
+  if(!('speechSynthesis' in window)){toast('TTS not supported.');return}
+  if(btn&&btn===activeSpeakBtn){stopSpeak();return}
+  stopSpeak();
+  const clean=raw.replace(/<[^>]*>/g,' ').replace(/```[\s\S]*?```/g,'code block.')
+    .replace(/`[^`]+`/g,'').replace(/[*_#~>\-]/g,'').replace(/\s+/g,' ').trim();
+  const u=new SpeechSynthesisUtterance(clean);
+  u.rate=1.0;u.pitch=1.05;u.volume=1.0;
+  activeSpeakBtn=btn;
+  if(btn){btn.textContent='🔇 Stop';btn.classList.add('speaking')}
+  u.onend=u.onerror=()=>{
+    if(activeSpeakBtn){activeSpeakBtn.textContent='🔊 Play';activeSpeakBtn.classList.remove('speaking')}
+    activeSpeakBtn=null;
+  };
+  window.speechSynthesis.speak(u);
+}
+function stopSpeak(){
+  window.speechSynthesis.cancel();
+  if(activeSpeakBtn){activeSpeakBtn.textContent='🔊 Play';activeSpeakBtn.classList.remove('speaking')}
+  activeSpeakBtn=null;
+}
+
+// ── SIDEBAR
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+  renderHistory();
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ── HISTORY
+function getChats(){return JSON.parse(localStorage.getItem('sai-chats')||'{}')}
+function saveChats(c){localStorage.setItem('sai-chats',JSON.stringify(c))}
+function saveChat(){
+  if(!history.length) return;
+  const ch=getChats();
+  const first=typeof history[0].content==='string'
+    ?history[0].content:(history[0].content.find?.(p=>p.type==='text')?.text||'Chat');
+  const title=first.slice(0,42)+(first.length>42?'...':'');
+  if(!chatId) chatId=Date.now().toString();
+  ch[chatId]={title,history,timestamp:Date.now()};
+  saveChats(ch);
+}
+function renderHistory(){
+  const ch=getChats(), list=document.getElementById('hist-list');
+  const keys=Object.keys(ch).sort((a,b)=>ch[b].timestamp-ch[a].timestamp);
+  if(!keys.length){list.innerHTML='<div class="no-hi">No chats yet.</div>';return}
+  list.innerHTML=keys.map(id=>`
+    <div class="hi ${id===chatId?'active':''}" onclick="loadChat('${id}')">
+      <span class="hi-t">${ch[id].title}</span>
+      <button class="del-btn" onclick="delChat(event,'${id}')">✕</button>
+    </div>`).join('');
+}
+function loadChat(id){
+  const ch=getChats(); if(!ch[id]) return;
+  chatId=id; history=ch[id].history;
+  const c=document.getElementById('chat'); c.innerHTML='';
+  history.forEach(m=>{
+    if(m.role==='user'){
+      if(typeof m.content==='string') addMsg('user',m.content,false);
+      else{
+        const tp=m.content.find(p=>p.type==='text');
+        const ip=m.content.find(p=>p.type==='image_url');
+        let html='';
+        if(ip) html+=`<img src="${ip.image_url.url}" style="max-width:200px;border-radius:10px;display:block;margin-bottom:6px"/>`;
+        if(tp) html+=fmt(tp.text);
+        addMsgRaw('user',html,false);
+      }
+    } else addMsg('ai',m.content,false);
+  });
+  closeSidebar(); c.scrollTop=c.scrollHeight;
+}
+function delChat(e,id){
+  e.stopPropagation();
+  const ch=getChats(); delete ch[id]; saveChats(ch);
+  if(chatId===id) newChat(); renderHistory();
+}
+function clearAllHistory(){localStorage.removeItem('sai-chats');newChat();renderHistory()}
+
+function newChat(){
+  history=[]; chatId=null; removeImage(); stopSpeak();
+  document.getElementById('chat').innerHTML=`
+    <div class="welcome" id="welcome">
+      <div class="wi">S</div>
+      <h1>Hi, I'm <span>Shivansh AI</span></h1>
+      <p>Chat · <strong>Analyse</strong> any image · <strong>Generate</strong> stunning art via Flux API (Ghibli, realistic, anime…) · <strong>Read Aloud</strong> replies</p>
+      <div class="chips">
+        <div class="chip" onclick="quick(this)">Explain machine learning</div>
+        <div class="chip" onclick="quick(this)">Write a Python web scraper</div>
+        <div class="chip" onclick="quick(this)">Give me 5 business ideas</div>
+        <div class="chip pc" onclick="quickImg('a breathtaking Studio Ghibli forest, soft golden sunlight through trees, anime style, ultra detailed')">🎨 Ghibli forest</div>
+        <div class="chip pc" onclick="quickImg('ultra realistic futuristic samurai warrior, cinematic lighting, 8k, photorealistic')">🎨 Futuristic samurai</div>
+        <div class="chip pc" onclick="quickImg('cozy rainy cafe at night, warm amber lights, steam rising from coffee, impressionist oil painting')">🎨 Rainy café</div>
+        <div class="chip pc" onclick="quickImg('milky way galaxy reflection in a perfectly still mountain lake, long exposure, 8k photorealistic')">🎨 Galaxy reflection</div>
+      </div>
+    </div>`;
+  closeSidebar();
+}
+
+// ── IMAGE UPLOAD
+function handleImage(e){
+  const f=e.target.files[0]; if(!f) return;
+  if(f.size>4*1024*1024){toast('Max 4MB!');return}
+  const r=new FileReader();
+  r.onload=ev=>{
+    const url=ev.target.result;
+    pendingB64=url.split(',')[1]; pendingMime=f.type;
+    document.getElementById('upv').src=url;
+    document.getElementById('upn').textContent=f.name;
+    document.getElementById('upw').classList.add('show');
+    document.getElementById('imgbtn').classList.add('active');
+    document.getElementById('ta').placeholder=analyseOn
+      ?'Ask anything about this image...':'Enable Image Analyse to analyze!';
+    updateUpl();
+  };
+  r.readAsDataURL(f); e.target.value='';
+}
+function removeImage(){
+  pendingB64=null; pendingMime=null;
+  document.getElementById('upv').src='';
+  document.getElementById('upw').classList.remove('show');
+  document.getElementById('imgbtn').classList.remove('active');
+  document.getElementById('ta').placeholder=imgenOn
+    ?'🎨 Describe the image you want to generate…':'Message Shivansh AI...';
+}
+
+// ── SEND
+async function sendMsg(override){
+  if(busy) return;
+  const ta=document.getElementById('ta');
+  const text=override||ta.value.trim();
+
+  if(imgenOn&&!pendingB64){
+    if(!text) return;
+    document.getElementById('welcome')?.remove();
+    ta.value=''; ta.style.height='auto';
+    history.push({role:'user',content:text});
+    addMsg('user','🎨 '+text);
+    await doImgGen(text);
+    saveChat(); return;
+  }
+  if(pendingB64&&!analyseOn){toast('⚠️ Enable Image Analyse first!');return}
+  if(!text&&!pendingB64) return;
+
+  document.getElementById('welcome')?.remove();
+  ta.value=''; ta.style.height='auto';
+
+  let usedVision=false;
+  if(pendingB64&&analyseOn){
+    const imgUrl='data:'+pendingMime+';base64,'+pendingB64;
+    addMsgRaw('user',`<img src="${imgUrl}" style="max-width:220px;border-radius:10px;display:block;margin-bottom:6px"/>${text?fmt(text):''}`);
+    history.push({role:'user',content:[
+      {type:'image_url',image_url:{url:imgUrl}},
+      {type:'text',text:text||'What is in this image? Describe every detail — objects, colours, text, mood, context.'}
+    ]});
+    removeImage(); usedVision=true;
+  } else {
+    history.push({role:'user',content:text});
+    addMsg('user',text);
+  }
+
+  const typing=addTyping();
+  busy=true; document.getElementById('sendbtn').disabled=true;
+
+  // For vision: try each model in VISION_MODELS until one succeeds
+  const modelsToTry = usedVision ? VISION_MODELS.map(m=>m.id) : [TEXT_MODEL];
+  let reply=null, usedModelLabel='', lastErr='';
+
+  for(let i=0; i<modelsToTry.length; i++){
+    const modelId=modelsToTry[i];
+    // Update shimmer label on retry
+    if(usedVision && i>0){
+      const shimBubble=document.querySelector('.dots')?.closest('.bubble');
+      if(shimBubble){
+        const note=shimBubble.querySelector('.retry-note');
+        if(note) note.textContent=`⚠️ Retrying with ${VISION_MODELS[i]?.label||modelId}…`;
+        else {
+          const n=document.createElement('div');
+          n.className='retry-note';
+          n.style.cssText='font-size:11px;color:#f9a8d4;margin-top:4px;font-family:var(--mono)';
+          n.textContent=`⚠️ Retrying with ${VISION_MODELS[i]?.label||modelId}…`;
+          shimBubble.appendChild(n);
+        }
+      }
+    }
+    try{
+      const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},
+        body:JSON.stringify({
+          model:modelId,
+          messages:[{role:'system',content:SYSTEM},...history],
+          max_tokens:2048,temperature:0.7
+        })
+      });
+      if(!res.ok){const e=await res.json();throw new Error(e.error?.message||'HTTP '+res.status)}
+      const data=await res.json();
+      reply=data.choices[0].message.content;
+      usedModelLabel=usedVision?(VISION_MODELS[i]?.label||modelId):'';
+      break; // success — stop trying
+    } catch(e){
+      lastErr=e.message;
+      if(i<modelsToTry.length-1) continue; // try next
+    }
+  }
+
+  typing.remove();
+  if(reply){
+    history.push({role:'assistant',content:reply});
+    const el=addMsg('ai',reply,true,usedVision,reply,usedModelLabel);
+    saveChat();
+    if(speakOn&&el) speakText(reply,el.querySelector('.speak-btn'));
+  } else {
+    toast('All models failed: '+lastErr);
+    history.pop();
+  }
+  busy=false; document.getElementById('sendbtn').disabled=false;
+}
+
+// ─────────────────────────────────────────────────────────────
+// IMAGE GENERATION — API call with automatic model fallback
+//  Flow:  fetch() → response.blob() → FileReader → base64 DataURL
+//  On failure: auto-retries through IMG_MODEL_CHAIN in order
+// ─────────────────────────────────────────────────────────────
+
+// Single API attempt for one model/seed
+async function callPollinationsAPI(prompt, model, seed){
+  const encodedPrompt=encodeURIComponent(prompt);
+  const url=`${IMG_API}${encodedPrompt}?model=${model}&width=768&height=768&seed=${seed}&nologo=true&enhance=true`;
+
+  const response=await fetch(url,{
+    method:'GET',
+    headers:{'Accept':'image/jpeg,image/png,image/*,*/*'},
+    signal:AbortSignal.timeout(50000)          // 50s timeout per attempt
+  });
+  if(!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+
+  const blob=await response.blob();
+  if(!blob||blob.size<500) throw new Error('API returned empty image');
+
+  const dataUrl=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(new Error('Blob read failed'));
+    reader.readAsDataURL(blob);
+  });
+
+  return {dataUrl, mimeType: blob.type||'image/jpeg', model};
+}
+
+async function doImgGen(prompt){
+  busy=true; document.getElementById('sendbtn').disabled=true;
+  const modelLabels={'flux':'Flux','turbo':'Turbo','flux-anime':'Flux Anime','flux-realism':'Flux Realism','flux-3d':'Flux 3D'};
+
+  // Build the fallback chain: selected model first, then the rest
+  const chain=[selModel, ...IMG_MODEL_CHAIN.filter(m=>m!==selModel)];
+  const seed=Math.floor(Math.random()*9999999);
+
+  // Shimmer card
+  const c=document.getElementById('chat');
+  const shimEl=document.createElement('div'); shimEl.className='msg ai';
+  const shimTag=document.createElement('span'); shimTag.id='shim-tag-txt';
+  shimTag.textContent=`🎨 ${modelLabels[chain[0]]||chain[0]} · Trying…`;
+  shimEl.innerHTML=`
+    <div class="av ai">S</div>
+    <div class="bubble" id="shimBubble">
+      <div class="bmeta"><span class="mtag imggen" id="shimTagEl">🎨 ${modelLabels[chain[0]]||chain[0]} · Pollinations API</span></div>
+      <div class="shimmer">
+        <div class="shim-icon">🎨</div>
+        <div class="shim-txt" id="shimTxt">Calling Pollinations API…<br>
+          <span style="font-size:11px;opacity:.65">fetch() → blob → base64</span></div>
+        <div class="shim-sub" id="shimSub">${chain[0]} · ${prompt.slice(0,40)}${prompt.length>40?'…':''}</div>
+        <div class="shim-progress"><div class="shim-bar"></div></div>
+      </div>
+    </div>`;
+  c.appendChild(shimEl); c.scrollTop=c.scrollHeight;
+
+  let result=null, usedModel=null, lastErr='';
+
+  for(let i=0; i<chain.length; i++){
+    const m=chain[i];
+    const lbl=modelLabels[m]||m;
+
+    // Update shimmer UI for this attempt
+    const shimTagEl=document.getElementById('shimTagEl');
+    const shimTxt=document.getElementById('shimTxt');
+    const shimSub=document.getElementById('shimSub');
+    if(shimTagEl) shimTagEl.textContent=`🎨 ${lbl} · Pollinations API`;
+    if(shimSub)   shimSub.textContent=`${i>0?`⚠️ Fallback ${i}: `:''}${m} · ${prompt.slice(0,38)}…`;
+    if(shimTxt && i>0) shimTxt.innerHTML=`Retrying with <strong>${lbl}</strong>…<br><span style="font-size:11px;opacity:.6">${i+1}/${chain.length} model${chain.length>1?'s':''} tried</span>`;
+
+    try{
+      result=await callPollinationsAPI(
+        prompt+', highly detailed, high quality, masterpiece', m, seed+(i*1000)
+      );
+      usedModel=m;
+      break; // success!
+    } catch(e){
+      lastErr=e.message;
+      console.warn(`Image gen failed with ${m}: ${e.message}`);
+      // short wait before next attempt
+      if(i<chain.length-1) await new Promise(r=>setTimeout(r,800));
+    }
+  }
+
+  shimEl.remove();
+
+  if(!result){
+    // All models failed
+    addMsg('ai',`⚠️ Image generation failed after trying all ${chain.length} models.\nLast error: ${lastErr}\n\nPlease try again in a moment.`);
+    history.push({role:'assistant',content:'Image generation failed.'});
+    busy=false; document.getElementById('sendbtn').disabled=false;
+    return;
+  }
+
+  const {dataUrl}=result;
+  const modelLabel=modelLabels[usedModel]||usedModel;
+
+  // Build result bubble
+  const d=document.createElement('div'); d.className='msg ai'; d.style.animation='fadeUp .3s ease';
+  const av=document.createElement('div'); av.className='av ai'; av.textContent='S';
+  const b=document.createElement('div'); b.className='bubble';
+
+  // Meta
+  const meta=document.createElement('div'); meta.className='bmeta';
+  const tag=document.createElement('span'); tag.className='mtag imggen';
+  tag.textContent=`🎨 ${modelLabel} · Pollinations API`;
+  meta.appendChild(tag);
+  const apiBadge=document.createElement('span'); apiBadge.className='api-badge';
+  apiBadge.textContent='fetch → blob → base64';
+  meta.appendChild(apiBadge);
+  b.appendChild(meta);
+
+  // Prompt label
+  const pl=document.createElement('div'); pl.className='gen-prompt-lbl';
+  pl.textContent=`"${prompt}"`;
+  b.appendChild(pl);
+
+  // Image
+  const imgWrap=document.createElement('div'); imgWrap.className='gen-img-wrap';
+  const img=document.createElement('img'); img.className='gen-img';
+  img.src=dataUrl; img.alt=prompt;
+  imgWrap.appendChild(img); b.appendChild(imgWrap);
+
+  // Actions
+  const acts=document.createElement('div'); acts.className='gen-acts';
+
+  const dlBtn=document.createElement('a'); dlBtn.className='gen-btn dl';
+  dlBtn.textContent='⬇️ Download'; dlBtn.href=dataUrl;
+  dlBtn.download=`shivansh-ai-${usedModel}-${seed}.jpg`;
+  acts.appendChild(dlBtn);
+
+  const rgBtn=document.createElement('button'); rgBtn.className='gen-btn rg';
+  rgBtn.textContent='🔄 Regenerate';
+  rgBtn.onclick=async()=>{
+    rgBtn.disabled=true; rgBtn.textContent='⏳ Generating…';
+    // Regenerate also uses the full fallback chain
+    const rSeed=Math.floor(Math.random()*9999999);
+    let rResult=null;
+    for(let i=0;i<chain.length;i++){
+      try{
+        rResult=await callPollinationsAPI(prompt+', highly detailed, high quality, masterpiece',chain[i],rSeed+(i*1000));
+        break;
+      } catch(e){ if(i===chain.length-1) toast('Regen failed: '+e.message); }
+    }
+    if(rResult){ img.src=rResult.dataUrl; dlBtn.href=rResult.dataUrl; dlBtn.download=`shivansh-ai-regen-${rSeed}.jpg`; }
+    rgBtn.disabled=false; rgBtn.textContent='🔄 Regenerate';
+  };
+  acts.appendChild(rgBtn);
+
+  b.appendChild(acts);
+  d.appendChild(av); d.appendChild(b);
+  c.appendChild(d); c.scrollTop=c.scrollHeight;
+
+  history.push({role:'assistant',content:`[Image generated via Pollinations ${modelLabel} for: "${prompt}"]`});
+  busy=false; document.getElementById('sendbtn').disabled=false;
+}
+
+function quick(el){sendMsg(el.textContent)}
+function quickImg(prompt){
+  document.getElementById('welcome')?.remove();
+  if(!imgenOn) toggleImgen();
+  history.push({role:'user',content:prompt});
+  addMsg('user','🎨 '+prompt);
+  doImgGen(prompt).then(()=>saveChat());
+}
+function clearChat(){newChat()}
+
+// ── FORMAT
+function fmt(t){
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/```[\w]*\n?([\s\S]*?)```/g,'<pre><code>$1</code></pre>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g,'<em>$1</em>')
+    .replace(/\n/g,'<br>');
+}
+
+function addMsg(role,text,animate=true,isVision=false,rawText='',visionModelLabel=''){
+  return addMsgRaw(role,fmt(text),animate,isVision,rawText||text,visionModelLabel);
+}
+function addMsgRaw(role,html,animate=true,isVision=false,rawText='',visionModelLabel=''){
+  const c=document.getElementById('chat');
+  const d=document.createElement('div'); d.className='msg '+role;
+  if(!animate) d.style.animation='none';
+  const av=document.createElement('div'); av.className='av '+role;
+  av.textContent=role==='ai'?'S':'U';
+  const b=document.createElement('div'); b.className='bubble';
+  if(role==='ai'){
+    const meta=document.createElement('div'); meta.className='bmeta';
+    const tag=document.createElement('span');
+    tag.className=isVision?'mtag analyse':'mtag text';
+    tag.textContent=isVision
+      ?`🔍 ${visionModelLabel||'Image Analyse'}`
+      :'⚡ Shivansh AI';
+    meta.appendChild(tag);
+    const sb=document.createElement('button'); sb.className='speak-btn';
+    sb.textContent='🔊 Play'; sb.title='Read aloud';
+    const cr=rawText; sb.onclick=()=>speakText(cr,sb);
+    meta.appendChild(sb); b.appendChild(meta);
+  }
+  const cd=document.createElement('div'); cd.innerHTML=html;
+  b.appendChild(cd); d.appendChild(av); d.appendChild(b);
+  c.appendChild(d); c.scrollTop=c.scrollHeight; return d;
+}
+function addTyping(){
+  const c=document.getElementById('chat');
+  const d=document.createElement('div'); d.className='msg ai';
+  d.innerHTML='<div class="av ai">S</div><div class="bubble"><div class="dots"><span></span><span></span><span></span></div></div>';
+  c.appendChild(d); c.scrollTop=c.scrollHeight; return d;
+}
+
+// ── TOASTS
+function toast(msg){
+  const t=document.getElementById('toast'); t.style.cssText='';
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),4000);
+}
+function toastC(msg,color){
+  const t=document.getElementById('toast');
+  const m={green:['#052e16','#166534','#86efac'],purple:['#1e1230','#5b21b6','#c4b5fd'],pink:['#2d0a1f','#9d174d','#fbcfe8']};
+  const [bg,bd,col]=m[color]||[];
+  t.style.background=bg;t.style.borderColor=bd;t.style.color=col;
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>{t.classList.remove('show');t.style.cssText=''},3500);
+}
+
+// ── KEYBOARD
+document.getElementById('ta').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg()}
+});
+document.getElementById('ta').addEventListener('input',function(){
+  this.style.height='auto';
+  this.style.height=Math.min(this.scrollHeight,150)+'px';
+});
+
+// ── INIT
+window.onload=()=>{
+  const t=localStorage.getItem('sai-theme')||'dark';
+  document.documentElement.setAttribute('data-theme',t);
+  document.getElementById('theme-btn').textContent=t==='dark'?'🌙':'☀️';
+};
+</script>
+</body>
+</html>
